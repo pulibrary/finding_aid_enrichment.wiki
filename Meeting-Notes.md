@@ -2,3 +2,41 @@
 
 ## 2022-02-01
 * [Github Project board](https://github.com/pulibrary/finding_aid_enrichment/projects/1)
+
+**Cliff**
+* Setting ground work with python classes and will soon be able to process large quantities of pages to see what we get
+* Created github project: https://github.com/pulibrary/finding_aid_enrichment
+* * Information space for this project
+* * Add standup notes here? Yes.
+* Models under each use case
+* * Currently Issues - Move into wiki?
+* * Actively engage with ADAPT to edit and grow to understand what this is for
+* First ticket in progress is plugging several existing technologies together.
+* * SpaCy: Where do strings occur and where do named entities occur?
+* * * Python data structures
+**Alexis **
+* Adding Will Clements to this Project
+* * Will will be invited to future meetings
+* * Both will review the github repository as he will probably work on some of this and is interested in Data Problems
+* * Alexis will talk to will this week and will loop him in next week.  They will review these.
+**Esmé**
+* Named entity recognition and library data - CDH folks interested. 
+* Esme will schedule to meet with student to get general sense as to what they want. 
+* * Esme: Needs to figure out how to extract corpus from figgy that they could work with. Plain text or HOCR, etc…
+* * Cliff: would like to be a part of these meetings and potentially direct them to papers of princeton or blue mountain project if appropriate
+* * Cliff: Would not direct them to the dirty ocr
+* * Kim: Student internship program project to review results/work with rough ocr?
+* * Alexis: Might be worth investigating 
+
+**Questions**
+* Esme: Has questions about the lower set of tickets but the upper two are fine.
+* * Cliff: the lower set may well be out of scope/in need of editing. 
+* Alexis: Is there anything that she can read that she can better understand named entity recognition and what it can/cannot do. 
+* * Cliff will compile a list of reading
+* Alexis: is it ok to adjust or change things in the wiki/github issues?
+* * Cliff: yes, absolutely it is expected and very much appreciated. Dialogue between Alexis’s group and IT as tech to think through essential.
+**Action Items**
+* Alexis inviting Will to future meetings
+* Esmé reaching out to student and setting up time for Student/Esmé/Cliff to meet
+* Cliff compiling a list of reading material for Alexis
+* Kim adding notes to github project wiki
