@@ -35,6 +35,7 @@
 * * Cliff will compile a list of reading
 * Alexis: is it ok to adjust or change things in the wiki/github issues?
 * * Cliff: yes, absolutely it is expected and very much appreciated. Dialogue between Alexis’s group and IT as tech to think through essential.
+
 **Action Items**
 * Alexis inviting Will to future meetings
 * Esmé reaching out to student and setting up time for Student/Esmé/Cliff to meet
