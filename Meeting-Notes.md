@@ -38,6 +38,6 @@
 
 **Action Items**
 * Alexis inviting Will to future meetings
-* Esmé reaching out to student and setting up time for Student/Esmé/Cliff to meet
-* Cliff compiling a list of reading material for Alexis
-* Kim adding notes to github project wiki
+* Esmé reaching out to studentand setting up time for Student/Esmé/Cliff to meet (issue #4) 
+* Cliff compiling a list of reading material for Alexis (issue #5)
+* Kim adding notes to github project wiki (done)
