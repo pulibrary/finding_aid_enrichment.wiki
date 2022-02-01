@@ -14,11 +14,13 @@
 * First ticket in progress is plugging several existing technologies together.
 * * SpaCy: Where do strings occur and where do named entities occur?
 * * * Python data structures
+
 **Alexis **
 * Adding Will Clements to this Project
 * * Will will be invited to future meetings
 * * Both will review the github repository as he will probably work on some of this and is interested in Data Problems
 * * Alexis will talk to will this week and will loop him in next week.  They will review these.
+
 **Esmé**
 * Named entity recognition and library data - CDH folks interested. 
 * Esme will schedule to meet with student to get general sense as to what they want. 
