@@ -1,0 +1,1 @@
+# Hypothesis: NER and OCR will reveal useful information
