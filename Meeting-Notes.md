@@ -15,7 +15,7 @@
 * * SpaCy: Where do strings occur and where do named entities occur?
 * * * Python data structures
 
-**Alexis **
+**Alexis**
 * Adding Will Clements to this Project
 * * Will will be invited to future meetings
 * * Both will review the github repository as he will probably work on some of this and is interested in Data Problems
