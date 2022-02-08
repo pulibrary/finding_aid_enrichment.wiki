@@ -8,4 +8,4 @@ In Named Entity Linking (NEL), a third task is added: associating a named entity
 
 In a typical pipeline, one program segments a source text into tokens (words, spaces, punctuation marks, etc.), and a second program segments tokens (or contiguous groups of tokens) into lexical items, based on orthography (capitalization) and syntax. The segmentation task can be improved with machine learning, in which an algorithm is taught to recognize particular patterns as names.
 
-The NER task is complicated when the source text is derived from uncorrected OCR. Basic tokenization is often hampered, as are orthographic patterns and syntactic parsing.
+The NER task is complicated when the source text is derived from uncorrected OCR. Basic tokenization is often hampered, as are orthographic pattern-matching and syntactic parsing.
