@@ -48,7 +48,7 @@
 
 ## 2022-02-08
 
-**Present***
+**Present**
 * Cliff Wulfman, Esmé Cowles, Alexis, Antracoli, Will Clements, Kim Leaman (notes)
 
 **Esmé and Cliff**
@@ -77,4 +77,8 @@
 * Alexis and Will: Will take a look at the Named Entity link(s) Cliff has shared.
 * Alexis, Will, Esmé, Kim: Will take a look at what cliff shares in slack.
 * Kim: add notes to Github
+
+***
+
+## 2022-02-15
 
