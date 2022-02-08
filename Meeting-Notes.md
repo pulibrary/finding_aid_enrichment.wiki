@@ -47,3 +47,34 @@
 ***
 
 ## 2022-02-08
+
+**Present***
+* Cliff Wulfman, Esmé Cowles, Alexis, Antracoli, Will Clements, Kim Leaman (notes)
+
+**Esmé and Cliff**
+* Met with Student, and recommended the Daily Princetonian Archive to be used for the student’s project.
+
+**Alexis**
+* added a hypothesis that is not entirely clear, but worth discussing
+* * While doing this work and who is named/what name is in each component, can that lead to manual work between people or places,etc…
+* * * Esme: yes, and of particular interest would be people who crosswalk between collections
+
+**Cliff**
+* Started page using named entity recognition and links to what it is and how we may be using it for this particular project
+* Working on constructing a robust architecture for taking a iiif manifest, pulling down images associated with each page, cleaning and running ocr on it and initial named entity pass. Collecting those up at a page at a time and into a collection
+* * Wants to be able to track where names occur- what page, etc.
+* * Researching how to integrate into iif….RDF - annotations on a canvas?
+* * Build up a graph of all the strings and locating where they are on each canvas.
+* * Examine what those strings are, where they occur, etc…
+* * Take a container/folder or two from the selected materials and see what is coming out of it.
+
+**Esmé**
+* Cliff, can you share with everyone on slack what your results are before the next meeting? It would be a good step for folks to review and discuss next week
+* * Yes
+
+**Action Items**
+* Cliff: will share results with folks in Slack to review before meeting next Tuesday
+* Alexis and Will: Will take a look at the Named Entity link(s) Cliff has shared.
+* Alexis, Will, Esmé, Kim: Will take a look at what cliff shares in slack.
+* Kim: add notes to Github
+
