@@ -223,3 +223,7 @@
   3. Use tools like OpenRefine to clean the data by hand.
 
   A combination of techniques will probably be required.
+
+* <2022-02-22 Tue>
+  Some simple regular-expression-based filtering weeds the list down
+  from 96,000 to 72,000.  Clustering with OpenRefine will also be powerful.
