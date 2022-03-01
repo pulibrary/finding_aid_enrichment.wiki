@@ -225,5 +225,22 @@
   A combination of techniques will probably be required.
 
 * <2022-02-22 Tue>
-  Some simple regular-expression-based filtering weeds the list down
+  Some simple regular-expression-based filtering whittles the list down
   from 96,000 to 72,000.  Clustering with OpenRefine will also be powerful.
+* <2022-02-23 Wed>
+  OpenRefine's clustering algorithms are indeed powerful, but there is
+  simply too much kruft in this data set: nonsensical strings and
+  whatnot.  Let's see if we can improve SpaCy's NER model to give us
+  more accurate results to start with.
+
+  I'm using [[https://prodi.gy][Prodigy]], a companion to SpaCy, developed by the [[https://explosion.ai][same
+  company]].  Prodigy is an annotation tool that uses machine learning
+  to train data models.  It isn't free, but I have a research license.
+
+  We'll begin by gathering training data.  I haven't been keeping the
+  OCR output but we can do that easily enough.  In fact, we'll use
+  SpaCy to generate data sets in one of SpaCy's preferred [[https://prodi.gy/docs/api-loaders/#input][data
+  formats]].  And we'll extend our object models to include metadata
+  about the collection, the container, and the page.
+
+* <2022-02-24 Thu>
