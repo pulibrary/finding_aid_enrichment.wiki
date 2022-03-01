@@ -243,4 +243,3 @@
   formats]].  And we'll extend our object models to include metadata
   about the collection, the container, and the page.
 
-* <2022-02-24 Thu>
