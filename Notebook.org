@@ -258,7 +258,10 @@
   #+end_src
 
 * <2022-03-02 Wed>
-  After another round with OpenRefine, we're down to about 22,000 name candidates.  Some observations:
+  After another round with OpenRefine, we're down to about 22,000 name
+  candidates. I've started to keep a few snapshot lists in a [[https://docs.google.com/spreadsheets/d/1NEaN-3nk0_Eoc6J3lXuoYm3wV25geiPKzhKcfQ5JaSA/edit#gid=861705391][Google Spreadsheet]].
+
+ Some observations:
 
   - there are many German words and phrases in this list.  I suspect
     the two-capitalized-words-in-a-row heuristic is responsible for these.
