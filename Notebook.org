@@ -226,8 +226,56 @@
 
 * <2022-02-22 Tue>
   Some simple regular-expression-based filtering whittles the list down
-  from 96,000 to 72,000.  Clustering with OpenRefine will also be powerful.
-* <2022-02-23 Wed>
+  from 96,000 to 72,000.  Clustering with OpenRefine will also be
+  powerful.
+
+  /Clustering/ is a technique commonly used in natural language
+  processing.  It entails finding groups of strings that are similar
+  to one another, using various algorithms to calculate similarity.
+  For example, /George Kennan/ and /George Kennen/ are very similar,
+  because they differ by only one letter; with our data, we can say
+  with great confidence that instances of the string /George Kennen/
+  should be corrected to be /George Kennan/, thus reducing the number
+  of name strings from two to one.
+
+  Other comparisons are not so straightforward. Suppose we are
+  comparing /F. L. Smith/ with /F. T. Smith/: are these two distinct
+  people, or is one of these strings a mis-spelling of the other?
+  Sometimes, if we know our data, we can make a good guess: /John
+  P. Kennedy/ is almost certainly /John F. Kennedy/. In other cases,
+  we cannot tell without looking at the original context.
+
+  OpenRefine lets you apply half a dozen different clustering
+  algorithms, each of which uses a different heuristic to calculate
+  similarity.  In practice, one applies each of them successively; for
+  our experiment so far, I've just used the key-collision algorithms,
+  which bring the list down to about 22,000 entries.
+
+* <2022-03-02 Wed>
+  After another round with OpenRefine, we're down to about 22,000 name
+  candidates. I've started to keep a few snapshot lists in a [[https://docs.google.com/spreadsheets/d/1NEaN-3nk0_Eoc6J3lXuoYm3wV25geiPKzhKcfQ5JaSA/edit#gid=861705391][Google Spreadsheet]].
+
+  The results, so far, are disappointing. Clustering is a very
+  effective technique, often used in text processing, but it does take
+  time and human labor.  At this stage, in a production context, one
+  would probably assign a student (with an archivist to consult with)
+  to perform more painstaking iterations over the data to winnow out
+  partial names and mis-recognized strings and produce a working list
+  of names.
+
+  Some observations:
+
+  - there are many German words and phrases in this list.  I suspect
+    the two-capitalized-words-in-a-row heuristic is responsible for
+    these; I will do some research to see if there are standard
+    techniques to handle this problem, which must be a common one.
+
+  - during these clustering/merging steps with OpenRefine, we've lost
+    context: the string-by-string links back to canvases.  There will
+    be ways to do that, but they will require more overhead than we
+    want to spend now.
+
+* <2022-03-03 Thu>
   OpenRefine's clustering algorithms are indeed powerful, but there is
   simply too much kruft in this data set: nonsensical strings and
   whatnot.  Let's see if we can improve SpaCy's NER model to give us
@@ -243,7 +291,6 @@
   formats]].  And we'll extend our object models to include metadata
   about the collection, the container, and the page.
 
-* <2022-03-01 Tue>
   Here's an example of some training data in jsonl format:
 
   #+begin_src json
@@ -257,15 +304,18 @@
     prodigy ner.manual ner_cold_war_papers blank:en ~/Desktop/training2/ea9a223d-e23c-4d86-894a-4164902ffc3b.jsonl --label PERSON
   #+end_src
 
-* <2022-03-02 Wed>
-  After another round with OpenRefine, we're down to about 22,000 name
-  candidates. I've started to keep a few snapshot lists in a [[https://docs.google.com/spreadsheets/d/1NEaN-3nk0_Eoc6J3lXuoYm3wV25geiPKzhKcfQ5JaSA/edit#gid=861705391][Google Spreadsheet]].
+* Review
+  What have we accomplished so far?
 
- Some observations:
+  - We have developed software that enables us to build, in an
+    unattended fashion, datasets of candidate named entities from
+    pages, containers, and entire collections, based on Figgy's IIIF
+    manifests.
+    
+  - We have developed a data model that enables us to represent this
+    (meta)data as annotations to IIIF canvases, thereby integrating it
+    with Figgy's underlying data model and the IIIF software base
+    (viewers, annotation servers) already developed by ITMS.
 
-  - there are many German words and phrases in this list.  I suspect
-    the two-capitalized-words-in-a-row heuristic is responsible for these.
-  - during these clustering/merging steps with OpenRefine, we've lost
-    context: the string-by-string links back to canvases.  There will
-    be ways to do that, but they will require more overhead than we
-    want to spend now.
+  - We have begun to analyze the data that results from naive
+    applications of NLP software.
