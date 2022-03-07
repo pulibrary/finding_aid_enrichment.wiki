@@ -304,7 +304,7 @@
     prodigy ner.manual ner_cold_war_papers blank:en ~/Desktop/training2/ea9a223d-e23c-4d86-894a-4164902ffc3b.jsonl --label PERSON
   #+end_src
 
-* Review
+* <2022-03-04 Fri> Review
   What have we accomplished so far?
 
   - We have developed software that enables us to build, in an
@@ -319,3 +319,81 @@
 
   - We have begun to analyze the data that results from naive
     applications of NLP software.
+
+  Unsurprisingly, the brute-force naive approach we've applied so far
+  is unsatisfactory: it produces too much noise.  How can we improve
+  these results so that we can produce a useful set of infrequent
+  names?
+
+  - Be smarter about what you look at. :: Our tools naively process
+    /every page/ in the collection.  Some of that data may not be
+    useful or relevant (drafts of published works; newspaper
+    clippings; handwritten notes (which cannot yet be processed with
+    OCR); other ephemera.  In a reality, an archivist would pre-select
+    the components of the collection that are most amenable to this
+    kind of analysis.
+
+    We also apply NER to the OCR output without checking on its
+    quality: if we could throw out pages that were poorly recognized
+    (again, hand-written materials; mimeographs; other bad originals),
+    we might improve our overall NER: less garbage in, less garbage
+    out.
+
+  - Take smaller bites. :: Archival collections are naturally
+    sub-divided into thematically related components and
+    sub-components.  We are likely to get better results if we used
+    those subdivisions to our advantage: to make hand-correction
+    tractable; to train models iteratively.
+
+* Next Steps
+  - Filter out poor OCR.  Use confidence thresholds produced by
+    Tesseract.  Unfortunately, that means we can't use the OCR already
+    produced by Figgy.
+
+  - Be selective in what we process.  Use the [[https://findingaids.princeton.edu/catalog/MC076_c00003][Collection's Indexes]] to
+    produce training data.  Concentrate on the Correspondence series.
+
+  - Some containers might be amenable to image cleanup to improve
+    OCR.
+
+  - Augment our training set with more patterns.  Will & Alexis have
+    provided some name lists to help train our model, but we can
+    expand that training set using some common NLP techniques
+
+* <2022-03-07 Mon>
+  Correspondence is a good set to work with.  Correspondence usually
+  has lots of names; the names will likely vary by correspondent (the
+  social network formed by names mentioned in correspondence would
+  probably be interesting); and there's a lot of it in the Kennan
+  Papers.  We'll start with subseries 1A, because much of it has been
+  digitized. 
+
+** Series 1, Subseries 1A: Permanent Correspondence, 1918-2004
+  There are 658 files in subseries 1A, including an index:
+   
+  - [[https://figgy.princeton.edu/concern/scanned_resources/a3b5a622-8608-4a05-91cb-bc3840a44ef9/manifest?manifest=https://figgy.princeton.edu/concern/scanned_resources/a3b5a622-8608-4a05-91cb-bc3840a44ef9/manifest][Index of permanent files, undated]]
+
+    This index is an excellent data set for training; we'll look at
+    that in a minute. But first, let's work on making the base data
+    (the OCR output) better.
+
+    OCR engines (like Tesseract) can produce plain-text output, but
+    they usually can do much more.  We've seen how Tesseract can
+    serialize the text it recognizes as hOCR or ALTO, but it can also
+    generate a detailed table of data as output, data that includes
+    /confidence scores/ for each word and each block of text it
+    discovers.  A confidence score is a measure of how accurately the
+    program thinks it has recognized the word (or block, or even
+    character) correctly. We know now, from experience, that if the
+    OCR is poor, the NER will be poor, so if we can filter out text
+    that has been badly OCR'd, our NER accuracy should improve.
+
+    Deciding where to set the threshold may require some trial and
+    error.  Based on some research, it looks like setting the cutoff
+    somewhere between 97.5 and 98.5 is common in real-world
+    applications.  Let's try both ends and see what happens.
+
+    <2022-03-07 Mon> Those numbers don't work at the block level; too
+    many blocks get rejected.  Something closer to 55 seems to be in
+    the right range, but this may not be the best way; perhaps it will
+    be better to process at the word level.  
