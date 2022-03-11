@@ -304,6 +304,9 @@
     prodigy ner.manual ner_cold_war_papers blank:en ~/Desktop/training2/ea9a223d-e23c-4d86-894a-4164902ffc3b.jsonl --label PERSON
   #+end_src
 
+  Nice resource on training SpaCy models:
+  https://www.youtube.com/channel/UC5vr5PwcXiKX_-6NTteAlXw
+
 * <2022-03-04 Fri> Review
   What have we accomplished so far?
 
@@ -345,20 +348,20 @@
     those subdivisions to our advantage: to make hand-correction
     tractable; to train models iteratively.
 
-* Next Steps
-  - Filter out poor OCR.  Use confidence thresholds produced by
-    Tesseract.  Unfortunately, that means we can't use the OCR already
-    produced by Figgy.
+** Next Steps
+   - Filter out poor OCR.  Use confidence thresholds produced by
+     Tesseract.  Unfortunately, that means we can't use the OCR already
+     produced by Figgy.
 
-  - Be selective in what we process.  Use the [[https://findingaids.princeton.edu/catalog/MC076_c00003][Collection's Indexes]] to
-    produce training data.  Concentrate on the Correspondence series.
+   - Be selective in what we process.  Use the [[https://findingaids.princeton.edu/catalog/MC076_c00003][Collection's Indexes]] to
+     produce training data.  Concentrate on the Correspondence series.
 
-  - Some containers might be amenable to image cleanup to improve
-    OCR.
+   - Some containers might be amenable to image cleanup to improve
+     OCR.
 
-  - Augment our training set with more patterns.  Will & Alexis have
-    provided some name lists to help train our model, but we can
-    expand that training set using some common NLP techniques
+   - Augment our training set with more patterns.  Will & Alexis have
+     provided some name lists to help train our model, but we can
+     expand that training set using some common NLP techniques
 
 * <2022-03-07 Mon>
   Correspondence is a good set to work with.  Correspondence usually
@@ -393,7 +396,164 @@
     somewhere between 97.5 and 98.5 is common in real-world
     applications.  Let's try both ends and see what happens.
 
-    <2022-03-07 Mon> Those numbers don't work at the block level; too
-    many blocks get rejected.  Something closer to 55 seems to be in
-    the right range, but this may not be the best way; perhaps it will
-    be better to process at the word level.  
+    It turns out those numbers don't work at the block level; too many
+    blocks get rejected.  Something closer to 55 seems to be in the
+    right range, but this may not be the best way; perhaps it will be
+    better to filter at the word level.
+
+* <2022-03-08 Tue>
+  After some trial and error, we have a version of our software that
+  filters out bad OCR.  (For now, I'm using a word-level threshold of
+  95.)  And it is looking /much/ better.  SpaCy tagged 1,024 distinct
+  names after running the program over half a dozen folders of
+  correspondence; here's a sample:
+
+  #+begin_example
+    Kennan
+    George Kennan
+    Schuster
+    Nelson
+    Gaylord Nelson
+    Simon
+    Directo Nelson Suite
+    George Kennan Papers
+    Stalin
+    Urban
+    GREENBAUM
+    Grantor
+    Alan
+    Singh
+    Greenbaum
+    Svetlana
+    Vincent
+    Greenbaum Kennan
+    Peters
+    Herrman
+    "2329 Princeton"
+    Zajac Consul
+    Wes
+    Trustees Assignment
+  #+end_example
+
+  I am sure doing a bit of training on the SpaCy model will make this
+  even better, but this is something we can work with.
+* <2022-03-09 Wed>
+  Lots of fussing with image-processing code today.  OpenCV was
+  causing some logic errors and seemed like overkill; Pillow's tiff
+  plugin seems to be buggy.  Turns out pytesseract can read images
+  from a file on its own, so that's what we're doing.  Running a long
+  job now, to process the entire correspondence subseries.
+
+* <2022-03-10 Thu>
+  While waiting for the NER job to complete, it's time to think about
+  the next stage: what to do with this metadata?  Here's what we have
+  so far:
+
+  #+begin_src n3
+    inscription:47m5R9JfBPi8YkpX975FiF a ecrm:E34_Inscription ;
+        ecrm:E55_Type etype:PERSON ;
+        ecrm:P106_is_composed_of entity:4UrFk3unCBXYpgza3Fiy7t ;
+        ecrm:P128i_is_carried_by <https://figgy.princeton.edu/concern/scanned_resources/49067c79-6915-4492-bd75-3554f0010ee3/manifest/canvas/0089725a-195f-42a4-8bfb-c44cf7f182d1> .
+
+    entity:4UrFk3unCBXYpgza3Fiy7t a ecrm:E90_Symbolic_Object ;
+        rdfs:label "DEAN BROWN" ;
+        ecrm:P190_has_symbolic_content "DEAN BROWN" .
+  #+end_src
+
+
+  We need to work on the ontology a bit.
+
+  #+begin_quote
+  E34 Inscription
+
+  rdfs:comment "Scope note:
+
+
+  This class comprises recognisable, texts attached to instances of
+  E24 Physical Human-Made Thing.
+  
+  The transcription of the text can be documented in a note by /P3 has
+  note: E62 String/. The alphabet used can be documented by /P2 has
+  type: E55 Type/. This class does not intend to describe the
+  idiosyncratic characteristics of an individual physical embodiment
+  of an inscription, but the underlying prototype. The physical
+  embodiment is modelled in the CIDOC CRM as instances of /E24
+  Physical Human-Made Thing/.
+  
+  The relationship of a physical copy of a book to the text it
+  contains is modelled using /E18 Physical Thing P128 carries E33
+  Linguistic Object/.
+    
+  Examples:
+
+  - \"keep off the grass\" on a sign stuck in the lawn of the quad of Balliol College
+  - The text published in Corpus Inscriptionum Latinarum V 895
+  - Kilroy was here
+  #+end_quote
+
+  Since an inscription /I/ is a text, it cannot have a type PERSON; I
+  invented the etype PERSON to capture SpaCy's classification.
+
+  Minor point: The use of the term /entity/ to refer to a Symbolic
+  Object is confusing.  I was trying to avoid committing to any
+  classification of the string, but that might be overly cautious.  At
+  the very least, the namespace should be called /symbols/, but we can
+  probably use SpaCy's classification to enable us to say that the
+  symbol is an /E41 Appellation/:
+
+  #+begin_quote
+  Instances of E41 Appellation may be used to identify any instance of
+  E1 CRM Entity and sometimes are characteristic for instances of more
+  specific subclasses E1 CRM Entity, such as for instances of E52
+  Time-Span (for instance “dates”), E39 Actor, E53 Place or E28
+  Conceptual Object. Postal addresses and E-mail addresses are
+  characteristic examples of identifiers used by services transporting
+  things between clients.
+  #+end_quote
+
+  The Appellation /has symbolic content/, which is the string.
+
+  So an Inscription can be located on a canvas, and it may be composed
+  of an Appellation.  And, ultimately, the Appellation may /P1
+  identify/ an Actor, who may be an E21 Person.
+
+  The Appellation may be incorrectly recognized by the OCR, in which
+  case it may be corrected; or the Appellation may be a misspelling,
+  in which case it should be preserved.
+
+
+  #+begin_src n3
+    @prefix ecrm: <http://erlangen-crm.org/200717/> .
+    @prefix appellation: <https://figgy.princeton.edu/concerns/appellations/> .
+    @prefix inscription: <https://figgy.princeton.edu/concerns/inscriptions/> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+    @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+
+    inscription:47m5R9JfBPi8YkpX975FiF a ecrm:E34_Inscription ;
+                                       ecrm:P106_is_composed_of appellation:4UrFk3unCBXYpgza3Fiy7t ;
+                                       ecrm:P128i_is_carried_by <https://figgy.princeton.edu/concern/scanned_resources/49067c79-6915-4492-bd75-3554f0010ee3/manifest/canvas/0089725a-195f-42a4-8bfb-c44cf7f182d1> .
+
+    appellation:4UrFk3unCBXYpgza3Fiy7t a ecrm:E41_Appellation ;
+                                  rdfs:label "George Kennan" ;
+                                  ecrm:P190_has_appellationic_content "George Kennan" ;
+                                  ecrm:P1i_identifies actor:xyz .
+
+    actor:xyz a ecrm:E21_Person ;
+              skos:prefLabel "Kennan, George Frost, 1904-2005" ;
+              owl:sameAs <http://viaf.org/viaf/66477608> .
+  #+end_src
+
+  
+* <2022-03-11 Fri>
+  This is nice!
+  #+begin_src python
+    from rdflib import Graph
+
+    manifest= 'https://figgy.princeton.edu/concern/scanned_resources/2a701cb1-33d4-4112-bf5d-65123e8aa8e7/manifest'
+    g = Graph()
+    g.parse(manifest, format='json-ld')
+    g.serialize(destination="2a701cb1-33d4-4112-bf5d-65123e8aa8e7.ttl")
+  #+end_src
+
+  So we can actually include the manifests in our graph.
