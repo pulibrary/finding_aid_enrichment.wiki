@@ -557,3 +557,38 @@
   #+end_src
 
   So we can actually include the manifests in our graph.
+
+  We can load them like this:
+
+  #+begin_src sh
+    curl -X POST -H 'Content-Type: application/ld+json' -d'{"name": "https://figgy.princeton.edu/concern/scanned_resources/670a732c-f578-4bfe-99f2-f59e5d5220f5/manifest","context": "","replaceGraphs": [],"baseURI": null,"forceSerial": false,"type": "url","format": "application/ld+json","data": "https://figgy.princeton.edu/concern/scanned_resources/670a732c-f578-4bfe-99f2-f59e5d5220f5/manifest","parserSettings": {"preserveBNodeIds": false,"failOnUnknownDataTypes": false,"verifyDataTypeValues": false,"normalizeDataTypeValues": false,"failOnUnknownLanguageTags": false,"verifyLanguageTags": true,"normalizeLanguageTags": false,"stopOnError": true},"requestIdHeadersToForward": null}' http://localhost:7200/rest/data/import/upload/manifests/url
+  #+end_src
+
+  I've written a Python module to do this.
+
+* <2022-03-15 Tue>
+  By incorporating manifests into our graph, we can use the web
+  annotation model to connect our names and named entities to canvases
+  in a IIIF-compliant manner.
+
+  https://iiif.io/api/extension/text-granularity/context.json
+
+  #+begin_src n3
+    @prefix iiif_prezi: <http://iiif.io/api/presentation/3#> .
+    @prefix oa: <http://www.w3.org/ns/oa#> .
+    @Prefix gran: <http://iiif.io/api/extension/text-granularity#> .
+
+    <some_annotation> a oa:Annotation ;
+                      gran:textGranularity gran:word ;
+                      oa:hasTarget [ a oa:SpecificResource ;
+                                     oa:source: <canvas> ;
+                                 oa:hasSelector [
+                                                  a oa:FragmentSelector ;
+                                                  dcterms:conformsTo <spec> ;
+                                                  rdf:value "x,y,w,h" .
+                                                  ]
+                                    ]
+
+                      oa:hasBody <an_inscription> ;
+                      oa:motivatedBy sc:supplementing ;
+  #+end_src
