@@ -468,7 +468,6 @@
 
   rdfs:comment "Scope note:
 
-
   This class comprises recognisable, texts attached to instances of
   E24 Physical Human-Made Thing.
   
@@ -544,7 +543,6 @@
               owl:sameAs <http://viaf.org/viaf/66477608> .
   #+end_src
 
-  
 * <2022-03-11 Fri>
   This is nice!
   #+begin_src python
@@ -561,7 +559,9 @@
   We can load them like this:
 
   #+begin_src sh
-    curl -X POST -H 'Content-Type: application/ld+json' -d'{"name": "https://figgy.princeton.edu/concern/scanned_resources/670a732c-f578-4bfe-99f2-f59e5d5220f5/manifest","context": "","replaceGraphs": [],"baseURI": null,"forceSerial": false,"type": "url","format": "application/ld+json","data": "https://figgy.princeton.edu/concern/scanned_resources/670a732c-f578-4bfe-99f2-f59e5d5220f5/manifest","parserSettings": {"preserveBNodeIds": false,"failOnUnknownDataTypes": false,"verifyDataTypeValues": false,"normalizeDataTypeValues": false,"failOnUnknownLanguageTags": false,"verifyLanguageTags": true,"normalizeLanguageTags": false,"stopOnError": true},"requestIdHeadersToForward": null}' http://localhost:7200/rest/data/import/upload/manifests/url
+    curl -X POST -H 'Content-Type: application/ld+json' \
+         -d '{"name": "https://figgy.princeton.edu/concern/scanned_resources/670a732c-f578-4bfe-99f2-f59e5d5220f5/manifest","context": "","replaceGraphs": [],"baseURI": null,"forceSerial": false,"type": "url","format": "application/ld+json","data": "https://figgy.princeton.edu/concern/scanned_resources/670a732c-f578-4bfe-99f2-f59e5d5220f5/manifest","parserSettings": {"preserveBNodeIds": false,"failOnUnknownDataTypes": false,"verifyDataTypeValues": false,"normalizeDataTypeValues": false,"failOnUnknownLanguageTags": false,"verifyLanguageTags": true,"normalizeLanguageTags": false,"stopOnError": true},"requestIdHeadersToForward": null}'\
+        http://localhost:7200/rest/data/import/upload/manifests/url
   #+end_src
 
   I've written a Python module to do this.
@@ -576,7 +576,7 @@
   #+begin_src n3
     @prefix iiif_prezi: <http://iiif.io/api/presentation/3#> .
     @prefix oa: <http://www.w3.org/ns/oa#> .
-    @Prefix gran: <http://iiif.io/api/extension/text-granularity#> .
+    @prefix gran: <http://iiif.io/api/extension/text-granularity#> .
 
     <some_annotation> a oa:Annotation ;
                       gran:textGranularity gran:word ;
@@ -592,3 +592,26 @@
                       oa:hasBody <an_inscription> ;
                       oa:motivatedBy sc:supplementing ;
   #+end_src
+
+  These annotations can be stored in our graph; they could also be
+  stored in a separate annotation server.
+
+** Mapping appellations to named entities
+   This remains a major challenge.  Even after filtering the OCR,
+   naive SpaCy still returns lots of false positives.   We need to
+   step back and think about this.
+
+   There are several sorts of error:
+
+   - errors of omission.  SpaCy didn't recognize a string as a name,
+     when it should have.
+
+   - errors of inclusion. SpaCy recognized a string as a name, when it
+     shouldn't have.
+
+   - OCR errors. SpaCy recognized a string as a name, but the name
+     contains OCR errors: Kennon for Kennan, for example.
+
+   - partial recognition.  SpaCy recognizes, say, a set of initials as
+     a name.  Errors of this kind absolutely require that a person see
+     the context in order to resolve.
