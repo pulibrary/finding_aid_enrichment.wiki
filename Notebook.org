@@ -598,8 +598,8 @@
 
 ** Mapping appellations to named entities
    This remains a major challenge.  Even after filtering the OCR,
-   naive SpaCy still returns lots of false positives.   We need to
-   step back and think about this.
+   naive SpaCy still returns lots of false positives.  We need to step
+   back and think about this.
 
    There are several sorts of error:
 
@@ -615,3 +615,204 @@
    - partial recognition.  SpaCy recognizes, say, a set of initials as
      a name.  Errors of this kind absolutely require that a person see
      the context in order to resolve.
+* <2022-03-22 Tue>
+  I've processed the entire correspondence subseries.  Here are some 
+  results.
+
+  #+begin_src sparql
+    prefix ecrm: <http://erlangen-crm.org/200717/> 
+    prefix etype: <https://figgy.princeton.edu/concerns/adam/> 
+
+    select (count(*) as ?count) ?name 
+    where { 
+      ?s a ecrm:E41_Appellation .
+      ?s ecrm:E55_Type etype:PERSON .
+      ?s ecrm:P190_has_symbolic_content ?name .
+    }
+    group by ?name
+    order by ?count
+  #+end_src
+
+  This gives us a frequency list of about 51,000 distinct
+  un-normalized names.  It's time to look at the shape of this data.
+  The frequency ranges from 13,031 ("Kennan") to 1, and the data have
+  a classic "long tail" distribution: 80% of the names occur only once
+  or twice. Most of those are errors: bad OCR; strings
+  mis-characterized as names.  Even if some of these are real names,
+  do they fulfill our criteria of interestingness?
+
+
+ For our purposes, we are not interested in the very largest
+  frequencies either, because these names are well known and already
+  accounted for in the finding aid:
+  
+  #+begin_example
+    13031	Kennan
+    4237	George Kennan
+    2813	Stalin
+    2546	George
+    1260	George Kennan Papers
+    1053	Princeton
+    1040	Reagan
+    1025	Acheson
+    917	Hitler
+    907	Annelise
+    700	Marshall
+    658	Lenin
+    630	Kennedy
+    604	Truman
+    597	Khrushchev
+    531	Roosevelt
+    520	Churchill
+    499	Johnson
+    480	Janet Smith
+  #+end_example
+
+  (/Janet Smith/ was Kennan's secretary for a number of years, so her
+  name appears frequently in his correspondence; she has an entire
+  folder in the correspondence subseries.)
+
+  We will have to experiment with filtering both ends.  On the high
+  end, at what point to we start to encounter names that are not
+  already accounted for in the finding aid?  At the low end, how many
+  times must a name appear in the collection to be considered notable?
+  That judgment, of course, is highly subjective and context-specific,
+  but it seems safe to chop off that very, very long tail and drop any
+  name (or possible name) that occurs less than 3 times.  That brings
+  the number of names down to 5,500: still formidable, but manageable.
+
+* <2022-03-31 Thu>
+  Still ahead: being able to see an named entity in context.  Create
+  an inverted index from appellations to inscriptions.
+
+* <2022-04-05 Tue>
+  There are several directions to pursue now.
+
+  - names in context: mapping name strings to regions on canvases so
+    archivists can see the context in which the name appears.
+
+  - names -> named entities.
+
+  - duplicate string merging.  In our model, an Inscription (marks on a
+    canvas) composes an Appellation; an Appellation is conceptual
+    object that has symbolic content.  Each Inscription is unique, but
+    two Inscriptions may comprise the same symbolic content: two
+    occurrences of the string "George Kennan", for example.  What is
+    the relationship between Appellations with the same symbolic
+    content?
+
+    Here is an excerpt from the scope note for /Appellation/:
+
+    #+begin_quote
+    This class comprises signs, either meaningful or not, or
+    arrangements of signs following a specific syntax, that are used
+    or can be used to refer to and identify a specific instance of
+    some class or category within a certain context.
+
+    Instances of E41 Appellation do not identify things by their
+    meaning, even if they happen to have one, but instead by
+    convention, tradition, or agreement. Instances of E41 Appellation
+    are cultural constructs; as such, they have a context, a history,
+    and a use in time and space by some group of users. A given
+    instance of E41 Appellation can have alternative forms, i.e.,
+    other instances of E41 Appellation that are always regarded as
+    equivalent independent from the thing it denotes.
+
+    Different languages may use different appellations for the same
+    thing, such as the names of major cities. Some appellations may be
+    formulated using a valid noun phrase of a particular language. In
+    these cases, the respective instances of E41 Appellation should
+    also be declared as instances of E33 Linguistic Object. Then the
+    language using the appellation can be declared with the property
+    P72 has language: E56 Language.
+
+    Instances of E41 Appellation may be used to identify any instance
+    of E1 CRM Entity and sometimes are characteristic for instances of
+    more specific subclasses E1 CRM Entity, such as for instances of
+    E52 Time-Span (for instance “dates”), E39 Actor, E53 Place or E28
+    Conceptual Object. Postal addresses and E-mail addresses are
+    characteristic examples of identifiers used by services
+    transporting things between clients.
+
+    E41 Appellation should not be confused with the act of naming
+    something. Cf. E15 Identifier Assignment
+
+
+    Examples:
+    - \"Martin\"
+    - “Aquae Sulis Minerva”
+    - \"the Merchant of Venice\" (E35)
+    - \"Spigelia marilandica (L.) L.\" [not the species, just the name] (Hershberger, Jenkins and Robacker, 2015)
+    - \"information science\" [not the science itself, but the name through which we refer to it in an English-speaking context] 
+    - “安” [Chinese \"an\", meaning \"peace\"]
+    - “6°5’29”N 45°12’13”W” (example of spatial coordinate)
+    - “Black queen’s bishop 4” [chess coordinate] (example of spatial coordinate)
+    - “19-MAR-1922” (example of date)
+    - “+41 22 418 5571” (example of contact point)
+    - \"weasel@paveprime.com\" (example of contact point)
+    - “CH-1211, Genève” (example of place appellation)
+    - “1-29-3 Otsuka, Bunkyo-ku, Tokyo, 121, Japan” (example of address)
+    - “the poop deck of H.M.S Victory” (example of section definition)
+    - “the Venus de Milo’s left buttock” (example of section definition)
+    #+end_quote
+
+    I may have modeled this incorrectly.  Here is the scope note for Inscription:
+
+    #+begin_quote
+    This class comprises recognisable, texts attached to instances of
+    E24 Physical Human-Made Thing.
+
+    The transcription of the text can be documented in a note by P3
+    has note: E62 String. The alphabet used can be documented by P2
+    has type: E55 Type. This class does not intend to describe the
+    idiosyncratic characteristics of an individual physical embodiment
+    of an inscription, but the underlying prototype. The physical
+    embodiment is modelled in the CIDOC CRM as instances of E24
+    Physical Human-Made Thing.
+
+    The relationship of a physical copy of a book to the text it
+    contains is modelled using E18 Physical Thing. P128 carries (is
+    carried by): E33 Linguistic Object.
+
+    Examples:
+    - \"keep off the grass\" on a sign stuck in the lawn of the quad of Balliol College
+    - The text published in Corpus Inscriptionum Latinarum V 895
+    - Kilroy was here
+    #+end_quote
+
+    E34_Inscription is a subclass both of E33_Linguistic_Object and
+    E36_Visual_Item; it therefore has the properties of both of those classes.
+
+    This may be the proper modeling:
+    - Inscription /i/ P3_has_note "ocred text" .
+    - /i/ is carried by some canvas .
+    - /i/ is composed of symbolic object (appellation) /a/.
+
+    - /a/ has symbolic content name_string.
+
+    The inscription is the ink-marks on the page.  The bit-mapped
+    image of it produced through photography is an interpretation of
+    that inscription. (That bit-map snippet might be the content of a
+    note, but we're not concerned with it out of context.)  The
+    transcription is produced by the OCR engine; SpaCy looks at the
+    transcription and associates it with an appellation. (i.e., it
+    says /i/ is composed of /a/)
+
+
+  An appellation can have more than one representation. For example,
+  the name /George Kennan/ might be represented as "Geo. Kennan" and
+  still be the same name. "George F. Kennan", etc.
+
+
+
+ It is, presumably, one of several notes.  We
+    decide (and/or SpaCy decides) this 
+
+    
+/i/ has_symbolic_content "a string literal"
+/i/ is_composed_of appellation.
+
+The appellation has no symbolic content; it is an abstraction. It has
+a label for convenience, and it has one or more preferred identifiers.
+
+Spacy takes the inscriptions and tags (parts of) them as names
