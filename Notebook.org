@@ -911,11 +911,135 @@
   names to entities.
 
 
-* <2022-04-06 Wed>
+* <2022-04-06 Wed> Names in Context
   Let's think about names in context.
 
   As we've seen in an earlier [[annotation_example]], we can generate web
-  annotations from our semantic data and use an annotation server
-  (like Simple Annotation Server) to deliver them.  That would be
-  great,
+  annotations from our semantic data; these annotations are RDF
+  statements like any other.
 
+** Annotation Servers
+   After some research, I've discovered that we do not need an
+   external annotation server package, at least not for our
+   prototype. [[https://github.com/glenrobson/SimpleAnnotationServer][Glen Robson's Simple Annotation Server]] seems to be the
+   only viable tool out there, and it is not terribly viable:
+   difficult to install; buggy; not compatible with Mirador 3; etc.
+   More importantly, it is overkill for our prototype; we don't need
+   most of its functionality.
+
+   What we need is a far simpler service:
+
+   - Given some symbolic content, show me all the inscriptions in
+     which it appears.
+     
+   - Given an inscription, show me the page on which it appears.
+
+   Unfortunately, the annotation capabilities of IIIF have not been
+   well developed.  While our model is designed to make it easy to
+   link annotations to canvases, there is no simple solution for doing
+   what we want to do in a IIIF viewer.  For our first
+   proof-of-concept, I'm going to implement something simpler.
+
+* <2022-04-14 Thu>
+
+  Here's a nice SPARQL query that uses our new model to select a range
+  of personal names
+  #+begin_src sparql
+    prefix ecrm: <http://erlangen-crm.org/200717/> 
+
+    select  ?name (count(?name) as ?nameCount)
+    where {
+      ?i a ecrm:E34_Inscription .
+      ?i ecrm:E55_Type "PERSON" .
+      ?i ecrm:P190_has_symbolic_content ?name .
+    }
+    group by ?name
+    having (?nameCount < 100 && ?nameCount > 3)
+    order by DESC(?nameCount)
+  #+end_src
+
+  Now let's see if we can get to the page images on which these names
+  appear.
+
+  #+begin_src sparql
+    prefix oa: <http://www.w3.org/ns/oa#>
+    prefix sc: <http://iiif.io/api/presentation/2#>
+    prefix dctypes: <http://purl.org/dc/dcmitype/>
+    select *
+    where
+    {
+      ?image a dctypes:Image
+    }
+  #+end_src
+
+  In IIIF, images are annotations on a canvas:
+
+  #+begin_src sparql
+    prefix oa: <http://www.w3.org/ns/oa#>
+    prefix sc: <http://iiif.io/api/presentation/2#>
+    select distinct ?annotation where { 
+            ?annotation a oa:Annotation; 
+                 oa:motivatedBy sc:painting
+    }
+  #+end_src
+
+  #+begin_src sparql
+    prefix sc: <http://iiif.io/api/presentation/2#>
+    select distinct ?a where { 
+      ?s a sc:Canvas .
+      ?s sc:hasImageAnnotations ?lst.
+      ?lst rdf:first ?a
+    }
+  #+end_src
+
+  #+begin_src sparql
+    prefix oa: <http://www.w3.org/ns/oa#>
+    prefix sc: <http://iiif.io/api/presentation/2#>
+    prefix dctypes: <http://purl.org/dc/dcmitype/>
+    select *
+    where
+    {
+      ?annotation a oa:Annotation .
+      ?annotation oa:hasBody ?image .
+      ?annotation oa:hasTarget ?canvas .
+    }
+  #+end_src
+
+* <2022-04-19 Tue>
+
+  Similarly, an E34_Inscription, as an interpretation of a region on a
+  canvas, can be linked to the canvas via an annotation:
+
+  #+begin_src sparql
+    prefix ecrm: <http://erlangen-crm.org/200717/>
+    prefix oa: <http://www.w3.org/ns/oa#>
+    prefix sc: <http://iiif.io/api/presentation/2#>
+    prefix dctypes: <http://purl.org/dc/dcmitype/>
+    select *
+    where
+    {
+      ?annotation a oa:Annotation ;
+      oa:hasBody ?image ;
+      oa:hasTarget ?canvas .
+      ?inscription ecrm:P128i_is_carried_by ?canvas ;
+      ecrm:P190_has_symbolic_content ?content .
+    }
+  #+end_src
+
+  Or, more succinctly:
+
+  #+begin_src sparql
+    prefix ecrm: <http://erlangen-crm.org/200717/>
+    prefix oa: <http://www.w3.org/ns/oa#>
+    prefix sc: <http://iiif.io/api/presentation/2#>
+    select ?name ?image ?inscription
+    where
+    {
+      ?inscription ecrm:P128i_is_carried_by ?canvas ;
+      ecrm:E55_Type "PERSON" ;
+      ecrm:P190_has_symbolic_content ?name .
+
+      ?annotation oa:hasTarget ?canvas ;
+      oa:hasBody ?image .
+    }
+  #+end_src
