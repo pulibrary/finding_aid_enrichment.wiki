@@ -567,7 +567,6 @@
   I've written a Python module to do this.
 
 * <2022-03-15 Tue>
-
   By incorporating manifests into our graph, we can use the web
   annotation model to connect our names and named entities to canvases
   in a IIIF-compliant manner.
@@ -1043,3 +1042,297 @@
       oa:hasBody ?image .
     }
   #+end_src
+* <2022-04-28 Thu>
+  I'm writing some scripts to generate data sets that Will can use to
+  browse names in context.  It will be helpful to be able to include
+  some metadata in this data: the container, the page, etc.  All this
+  information is in the Manifest, but it is a little tedious to
+  extract using SPARQL.
+
+  
+
+  #+begin_src sparql
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    prefix ecrm: <http://erlangen-crm.org/200717/>
+    prefix oa: <http://www.w3.org/ns/oa#>
+    prefix sc: <http://iiif.io/api/presentation/2#>
+    select ?m
+    where
+    {
+      ?seq rdf:first ?canvas .
+      ?m sc:hasSequences ?seq .
+      ?m a sc:Manifest .
+      ?m sc:metadataLabels ?labels .
+    }
+  #+end_src
+
+  There is no easy way to crawl the IIIF graph to find the Manifest
+  associated with a Canvas, because the canvases are stored in lists,
+  which are represented as blank nodes organized into linked lists.
+
+  
+
+  A more idiomatic representation would not use lists.
+
+  #+begin_src sparql
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    prefix ecrm: <http://erlangen-crm.org/200717/>
+    prefix oa: <http://www.w3.org/ns/oa#>
+    prefix sc: <http://iiif.io/api/presentation/2#>
+    select  ?manifest ?canvas
+    where
+    {
+      ?seq a sc:Sequence .
+      ?seq sc:hasCanvases ?canvasList .
+      ?canvasList rdf:first ?canvas .
+      ?seqList rdf:first ?seq .
+      ?manifest sc:hasSequences ?seqList .
+    }
+  #+end_src
+{ :list rdf:rest*/rdf:first ?element }
+
+#+begin_src sparql
+  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+  PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+  prefix ecrm: <http://erlangen-crm.org/200717/>
+  prefix oa: <http://www.w3.org/ns/oa#>
+  prefix sc: <http://iiif.io/api/presentation/2#>
+  select *
+  where
+  {
+    ?m a sc:Manifest .
+    ?m sc:hasSequences ?seq . 
+    ?seq rdf:first ?first .
+    ?first sc:hasCanvases ?list .
+    ?list rdf:rest ?canvas .
+  }
+#+end_src
+
+
+Doesn't produce full list:
+#+begin_src sparql
+  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+  PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+  prefix ecrm: <http://erlangen-crm.org/200717/>
+  prefix oa: <http://www.w3.org/ns/oa#>
+  prefix sc: <http://iiif.io/api/presentation/2#>
+  select *
+  where
+  {
+    ?canvas a sc:Canvas .
+    ?list rdf:first ?canvas .
+    ?seq sc:hasCanvases ?list .
+    ?seqList rdf:first ?seq .
+    ?manifest sc:hasSequences ?seqList .
+  }
+#+end_src
+
+This seems to do the trick:
+
+#+begin_src sparql
+  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+  PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+  prefix ecrm: <http://erlangen-crm.org/200717/>
+  prefix oa: <http://www.w3.org/ns/oa#>
+  prefix sc: <http://iiif.io/api/presentation/2#>
+  select distinct ?manifest
+  where
+  {
+    ?list rdf:first <https://figgy.princeton.edu/concern/scanned_resources/2a701cb1-33d4-4112-bf5d-65123e8aa8e7/manifest/canvas/08429a7b-9b7b-4ed7-ae28-09883386dbc2> .
+    ?seq sc:hasCanvases ?list .
+    ?seqList rdf:first ?seq .
+    ?manifest sc:hasSequences ?seqList .
+  }
+#+end_src
+
+How about metadata?
+
+#+begin_src sparql
+  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+  PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+  prefix ecrm: <http://erlangen-crm.org/200717/>
+  prefix oa: <http://www.w3.org/ns/oa#>
+  prefix sc: <http://iiif.io/api/presentation/2#>
+  select *
+  where
+  {
+    ?m a sc:Manifest .
+    ?element rdfs:label "Title" .
+    ?element rdf:value ?v .
+  }
+#+end_src
+
+SPARQL doesn't support recursion, so you have to use a property path
+to traverse the linked list:
+#+begin_src sparql
+  Prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+  PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+  prefix sc: <http://iiif.io/api/presentation/2#>
+  select distinct ?v
+  where
+  {
+    ?m a sc:Manifest .
+    ?m sc:metadataLabels ?list .
+    ?element rdfs:label "Title" .
+    ?list rdf:rest*/rdf:first ?element .
+    ?element rdf:value ?v .
+  }
+#+end_src
+
+So to get the title of a manifest, you'd do this:
+#+begin_src sparql
+  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+  PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+  prefix sc: <http://iiif.io/api/presentation/2#>
+  select distinct ?title
+  where
+  {
+    ?list rdf:first <https://figgy.princeton.edu/concern/scanned_resources/2a701cb1-33d4-4112-bf5d-65123e8aa8e7/manifest/canvas/08429a7b-9b7b-4ed7-ae28-09883386dbc2> .
+    ?seq sc:hasCanvases ?list .
+    ?seqList rdf:first ?seq .
+    ?manifest sc:hasSequences ?seqList .
+    ?manifest sc:metadataLabels ?metadata .
+    ?element rdfs:label "Title" .
+    ?metadata rdf:rest*/rdf:first ?element .
+    ?element rdf:value ?title .
+  }
+#+end_src
+
+* <2022-04-29 Fri>
+  Working with more sophisticated SPARQL now.
+
+  #+begin_src sparql
+    PREFIX oa: <http://www.w3.org/ns/oa#>
+    prefix ecrm: <http://erlangen-crm.org/200717/>
+    select ?name ?canvas ?image
+    where {
+      ?inscription ecrm:P190_has_symbolic_content ?name ;
+      ecrm:P128i_is_carried_by ?canvas .
+  
+      optional { ?annotation oa:hasTarget ?canvas ;
+        oa:hasBody ?image . }
+
+      {
+        select  ?name (count(?name) as ?nameCount)
+        where {
+          ?i a ecrm:E34_Inscription ;
+          ecrm:E55_Type "PERSON" ;
+          ecrm:P190_has_symbolic_content ?name .
+        }
+        group by ?name
+        having (?nameCount < 50 && ?nameCount > 48)
+        order by DESC(?nameCount)
+      }
+    }
+    order by ?name
+  #+end_src
+
+* <2022-05-01 Sun>
+  I'm still learning Sparql.  This query looks straightforward enough,
+  but it generated 37,470,551 results until I tweaked a few things.
+  #+begin_src sparql
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    prefix ecrm: <http://erlangen-crm.org/200717/>
+    prefix oa: <http://www.w3.org/ns/oa#>
+    prefix sc: <http://iiif.io/api/presentation/2#>
+    SELECT distinct ?canvas ?page ?title ?container ?image ?manifest
+    WHERE
+    {
+      ?canvas rdfs:label ?page .
+      ?annotation oa:hasTarget ?canvas ;
+      oa:hasBody ?image .
+      {
+        SELECT distinct ?manifest ?canvas ?title ?container
+        WHERE
+        {
+          ?manifest sc:hasSequences/rdf:first/sc:hasCanvases/rdf:rest*/rdf:first ?canvas .
+          {
+            SELECT distinct ?manifest ?title ?container
+            where
+            {
+              ?manifest a sc:Manifest .
+              ?manifest sc:metadataLabels ?list .
+              ?title_element rdfs:label "Title" .
+              ?list rdf:rest*/rdf:first ?title_element .
+              ?title_element rdf:value ?title.
+              ?container_element rdfs:label "Container" .
+              ?list rdf:rest*/rdf:first ?container_element .
+              ?container_element rdf:value ?container.
+            }
+          }
+        }
+      }
+    }
+
+  #+end_src
+
+* <2022-05-02 Mon>
+  Another round with our data model.
+
+  We want to quickly move away from inscriptions and focus on names
+  (appellations).  How to automate relating inscriptions to
+  appellations?
+
+  One method is a SPARQL CONSTRUCT statement: for each distinct
+  inscription content string, create an appellation with that string
+  as its preferred label, and then link them.
+
+  In a second pass, an archivist works with the appellations: one can
+  subsume another (a directed merge).
+
+  #+begin_src sparql
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    prefix ecrm: <http://erlangen-crm.org/200717/>
+    Construct {
+      _:v a ecrm:E41_Appellation .
+      ?i ecrm:P106_is_composed_of _:v .
+    }
+    WHERE {
+      ?i a ecrm:E34_Inscription .
+    }
+  #+end_src
+
+
+* <2022-05-04 Wed>
+  A viable strategy for reviewing names is emerging.
+
+  - Use SPARQL to extract inscriptions (the strings labeled PERSON by
+    the NER process)  within a particular frequency range
+    (e.g., those occurring less than 50 times but more than 20 times).
+
+  - Join those with a table of canvas metadata to create records
+    containing the inscription, an image of the page on which it
+    occurs, and information about the container in which it is found.
+
+  - Load these records into OpenRefine.  OpenRefine finally has good
+    documentation; see the [[https://docs.openrefine.org/][Open Refine User Manual]].
+
+  Now comes the interesting part.
+
+  - Use OpenRefine to duplicate the inscription-content column; call
+    the new column "appellation".  The appellation field is where the
+    action happens; the inscription field is left unchanged, so there
+    is always a link back to the text as it appears on the page.
+
+  - Use OpenRefine's tools to wrangle the appellations.  Create a text
+    facet on the appellation column; remove facet groups that are
+    clearly not names; perform bulk edits; etc. Most importantly, use
+    the faceting feature to quickly resolve ambiguous and partial
+    names: /Alexis/ is expanded, upon inspection in context, into
+    /Alexis de Tocqueville/ and /Alexis Johnson/.
+
+  - Use OpenRefine's reconciliation feature to map the appellations to
+    known entities in one or more authority databases.
+
+  - Export the OpenRefine data to a file, and use that file to create
+    new RDF statements for the knowledge base.
+
+  OpenRefine now has extensive support for integrating with Wikibase
+  instances, and there is lots of documentation for working not only
+  with [[https://www.wikidata.org/wiki/Wikidata:Main_Page][Wikidata]] but directly with local Wikibase instances.  Setting
+  up a secure network instance of Wikidata will require some planning
+  and some help from the dev-ops team, but I'm going to experiment
+  with an entirely local setup.
