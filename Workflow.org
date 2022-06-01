@@ -15,7 +15,7 @@ names in archival resources.
 #+end_src
 
 #+RESULTS:
-[[file:workflow.png]]
+[[file:./workflow.png]]
 
 - Identify a need.  Someone (an archivist; a reseacher; an auditor)
   discovers or suspects bias in a finding aid.
