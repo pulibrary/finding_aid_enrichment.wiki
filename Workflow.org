@@ -14,7 +14,7 @@ names in archival resources.
     G --> H[Peform Corpus Analysis]   
 #+end_src
 
-#+caption: Basic Workflow
+#+RESULTS:
 [[./workflow.png]]
 
 - Identify a need.  Someone (an archivist; a reseacher; an auditor)
