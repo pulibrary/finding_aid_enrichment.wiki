@@ -1,3 +1,4 @@
+#+STARTUP: indent
 #+title: Notebook
 
 * <2022-02-18 Fri>
@@ -1336,3 +1337,94 @@ So to get the title of a manifest, you'd do this:
   up a secure network instance of Wikidata will require some planning
   and some help from the dev-ops team, but I'm going to experiment
   with an entirely local setup.
+
+* <2022-05-05 Thu>
+  MediaWiki has made it much easier to set up instances of Wikibase:
+  http://learningwikibase.com/install-wikibase/
+
+** An ER diagram
+   Here's an ER diagram modeling our domain; I don't think it's as useful.
+
+#+begin_src mermaid :file er_diagram.png
+  erDiagram
+    CANVAS ||--o{ INSCRIPTION : carries
+    INSCRIPTION ||--|| CONTENT : "has symbolic content"
+    INSCRIPTION ||--|| CANVAS : "is carried by"
+    APPELLATION ||--|{ INSCRIPTION : "is depicted by"
+    INSCRIPTION }|--|{ APPELLATION : depicts
+    APPELLATION ||--|{ PERSON : identifies
+    PERSON ||--|{ APPELLATION : "is identified by"   
+#+end_src
+
+#+RESULTS:
+[[file:er_diagram.png]]
+* <2022-05-11 Wed>
+Today we're going to take a deeper dive into Wikibase.
+
+The OpenRefine documentation discusses working with local services:
+https://github.com/OpenRefine/OpenRefine/wiki/Reconcilable-Data-Sources#local-services
+
+There are also instructions in the [[https://docs.openrefine.org/manual/reconciling][OpenRefine Manual]].
+
+To upload to Wikibase:
+https://docs.openrefine.org/manual/wikibase/uploading
+
+To create new items: [[https://docs.openrefine.org/manual/wikibase/new-entities][Creating new items]]
+
+[[https://en.wikiversity.org/wiki/OpenRefine_to_Wikibase:_Data_Upload_Pipeline][Wikiversity Data Upload Pipeline]].  This is a step-by-step introduction
+to the process and, I think, a must-read for our group.
+
+The pipeline they describe entails developing a schema; we already
+have the beginning of one in our use of CRM.
+
+See https://blogs.tib.eu/wp/tib/2022/03/16/examining-wikidata-and-wikibase-in-the-context-of-research-data-management-applications/
+
+#+begin_quote
+While it is currently not possibly to directly use a standard schema
+or vocabulary in your Wikibase instance (something that the Wikibase
+community are working to change), you can still take guidance from
+standards with regards to what properties are typically associated
+with a specific domain, and what vocabularies can be used to constrain
+the values of a dataset. Following standards will make querying and
+reusing the data in the future easier.
+#+end_quote
+
+
+#+begin_quote
+For each cell, you can manually “Create new item,” which will take the
+cell’s original value and apply it, as though it is a match. This will
+not become a dark blue link, because at this time there is nothing to
+link to: it is a draft entity stored only in your project. You can use
+this feature to prepare these entries for eventual upload to an
+editable service such as Wikibase, but most services do not yet
+support this feature.
+#+end_quote
+
+The latest instructions seem to be here: [[https://www.mediawiki.org/wiki/Wikibase/Docker]].
+- Install Docker.  I re-installed Docker Desktop on my laptop.
+
+  The install isn't going smoothly.
+* <2022-05-17 Tue>
+Let's continue trying to install wikibase.
+
+This time, following [[https://github.com/jimfhahn/wikibase-release-pipeline/tree/docker-desktop-mac-install/example#readme][Jim Hahn's instructions]], installation went smoothly.
+
+Let's review some goals here.  We want to create a local authority
+knowledge base in which archivists and others can manage named
+entities.
+
+- from OpenRefine, an archivist should be able to use a reconciliation
+  service to link names with known entities in, say, VIAF/
+- for entities not in VIAF, the archivist should be able to 
+* <2022-05-24 Tue>
+After researching the issue, it seems that Wikibase isn't the way we
+want to go for the moment.  It seems that Wikibase supports creating a
+Wikidata-style ontology, but it doesn't support importing statements
+from other ontologies (like CRM).  
+
+I'm going to exercise the workflow I've been developing up to this
+point by running it over another portion of the Kennan Papers, as
+suggested by Alexis: the writings; specifically the Diaries.
+
+* <2022-05-25 Wed>
+Note that it is not easy to get a Collection-level manifest.
