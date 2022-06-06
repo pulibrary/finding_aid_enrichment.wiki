@@ -36,16 +36,17 @@ names in archival resources.
   sub-collections, containers that should be processed.
 
 - Perform Initial Digitization, if necessary.  If the materials have
-  not already been photographed and ingested into ArchiveSpace, do
+  not already been photographed and ingested into Figgy, do
   so.  The end result of this step is a set of IIIF Manifests
   representing the units to be processed.
 
-- Perform OCR.  Figgy runs OCR on ingested images automatically, but
-  specialized OCR, based on the preliminary analysis, may produce
-  significantly better results.  Furthermore, performing OCR as part
-  of this workflow makes it possible to assign confidence scores to
-  each page, which in turn enables later steps to ignore pages that
-  don't have (much) recognizable text.
+- Perform OCR.  Figgy runs OCR on ingested images automatically (if
+  they have the `OCR Language` property set), but specialized OCR, 
+  based on the preliminary analysis, may produce significantly better
+  results.  Furthermore, performing OCR as part of this workflow makes
+  it possible to assign confidence scores to each page, which in turn
+  enables later steps to ignore pages that don't have (much)
+  recognizable text.
 
 - Perform Name Identification.  NB: this step is often called
   Named-Entity Recognition, or NER, but we are being careful with our
@@ -54,7 +55,7 @@ names in archival resources.
 
   - Perform NLP.  For each unit (i.e., for each IIIF Manifest)
     executing a typical natural-language-processing pipeline:
-    tokenization, tagging, parsing, and detecting and labeling tokens
+    tokenization, tagging, parsing, detecting, and labeling tokens
     as names.  The output of this step is a graph of inscriptions (OCR
     text) of interest, linked to the IIIF canvases on which they
     appear.
