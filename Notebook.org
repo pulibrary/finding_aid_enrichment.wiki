@@ -1424,7 +1424,29 @@ from other ontologies (like CRM).
 
 I'm going to exercise the workflow I've been developing up to this
 point by running it over another portion of the Kennan Papers, as
-suggested by Alexis: the writings; specifically the Diaries.
+suggested by Alexis: the writings; specifically the Diaries. And I am
+going to do it on the ruby-office1 machine, so I can tighten the code
+and the deployment.
 
 * <2022-05-25 Wed>
 Note that it is not easy to get a Collection-level manifest.
+* Deployment Notes
+There are two components to this system: =adam=, a Python package for
+creating named-entity graphs, and a graph database.  The system is
+being developed with Ontotext's [[https://graphdb.ontotext.com/documentation/free/][GraphDB-Free]], which is easy to install
+and use.
+
+Adam requires Python 3.9+
+It also requires Tesseract.  On Linux, =sudo apt install tesseract-ocr -y=
+
+- Clone the repository.
+- run =git fetch= and then =git checkout origin code= to get the code branch.
+- [[https://python-poetry.org/docs/][Install Poetry]].
+- Run =poetry install=.
+- Install Spacy language models: =poetry python -m spacy download
+  en_core_web_lg=
+* code cleanup
+Cleaning up the repo.
+
+- Moving, temporarily,the kennan/ directory of manifests to ~/Desktop
+  to get it out of the way; I don't remember what it's for.
