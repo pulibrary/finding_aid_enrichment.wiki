@@ -5,10 +5,10 @@ The first goal of this project is to extract named entities from the texts in an
 
 Our first approach is to use an off-the-shelf natural-language-processing system (SpaCy) to extract named entities from OCR'd text.  We must acknowledge at the outset that the naive approach--using an untrained NER system on uncorrected OCR--will be produce dirty results, but these results may prove adequate for our needs.
 
-The digital surrogates for Princeton's archival collections are represented as digital containers of digital pages, each container corresponding to the container elements in the collection's finding aid.  These digital containers are, in turn, represented as IIIF Manifests, with each digitized page corresponding with a IIIF Canvas.  IIIF's strong support of Web Annotations suggests we might represent named entities as annotations on a container or canvas.  Such a linked-data approach leads naturally to modeling these entities and relationships with an ontology that supports graph queries and reasoning.
+The digital surrogates for Princeton's archival collections are represented as digital containers of digital pages, each container corresponding with the container elements in the collection's finding aid.  These digital containers are, in turn, represented as IIIF Manifests, with each digitized page corresponding with a IIIF Canvas.  IIIF's strong support of Web Annotations suggests we might represent named entities as annotations on a container or canvas.  Such a linked-data approach leads naturally to modeling these entities and relationships with an ontology that supports graph queries and reasoning.
 
 * Modeling
-  As it happens, the CIDOC-CRM ontology is very well-suited to this application.  The named entities recognized by an NER program are Symbolic Objects in CIDOC-CRM.  From the CIDOC-CRM specification:
+  As it happens, the CIDOC-CRM ontology is very well suited to this application.  The named entities recognized by an NER program are Symbolic Objects in CIDOC-CRM.  From the CIDOC-CRM specification:
 
   #+begin_quote
   This class [E90_Symbolic_Object] comprises identifiable symbols and any aggregation of symbols, such as characters, identifiers, traffic signs, emblems, texts, data sets, images, musical scores, multimedia objects, computer program code or mathematical formulae that have an objectively recognizable structure and that are documented as single units.
